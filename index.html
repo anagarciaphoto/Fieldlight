@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fieldlight – Photo Planner</title>
-<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather when self-hosted, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
+<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, a United States map with tap-to-select states, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather when self-hosted, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ button.sec{background:var(--bg);color:var(--ink);border-color:var(--ln)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
 nav button{background:var(--sf);color:var(--ink);border-color:var(--ln);white-space:normal;line-height:1.2;padding:9px 6px;font-size:.9rem}
-.map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.map text{pointer-events:none}
+.map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.map text,#ov path,#ov line,#ov ellipse,#ov .rg{pointer-events:none}
 .lb.ht{fill:var(--ink);stroke:var(--sf);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-size:10px}
 .land{fill:var(--ln);stroke:var(--mu);stroke-width:1}.keys{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}
 .rs{stroke:var(--sun);stroke-width:2.5}.rm{stroke:var(--moon);stroke-width:2.5;stroke-dasharray:5 3}
@@ -81,8 +81,8 @@ a{color:var(--ac)}
 
 <section class="card" aria-label="Readout at chosen time"><h2>At your chosen time<span class="dt" data-d="dt"></span></h2><div id="sum" class="kv"></div></section>
 
-<section class="card" aria-label="Camera">
-<h2>Camera</h2>
+<section id="camera" class="card" aria-label="Camera" hidden>
+<h2>Camera</h2><p class="note">Used by the Stars and Exposure tabs: focal length, sensor and aperture set the star-trail limits, field of view and focus distances, and the scene planner uses your aperture and ISO.</p>
 <div class="grid">
 <label>Sensor<select id="crop"><option value="1">Full frame</option><option value="1.5">APS-C (Nikon/Sony)</option><option value="1.6">APS-C (Canon)</option><option value="2">Micro 4/3</option></select></label>
 <label>Megapixels<input id="mp" type="number" value="24" min="2"></label>
@@ -340,6 +340,8 @@ const parseLL=t=>{const m=t.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/)||t.match(/!3d(
 async function find(){const q=$('#addr').value.trim(),msg=$('#geomsg');if(!q)return;const p=parseLL(q);
 if(p){setLoc(p[0],p[1]);msg.textContent='Moved to those coordinates.';return}
 const li=localMatch(q);if(li!=null){const sp_=ALL()[li],ab=sp_[3]==='My favorites'?null:stOf(sp_);if(ab&&ab!==$('#st').value)setState(ab,1);setLoc(sp_[1],sp_[2]);$('#preset').value=li;if(sp_[4])$('#lt').value=sp_[4];msg.textContent='Found '+sp_[0]+' in the spot list.';render();return}
+msg.textContent='Searching…';
+try{const g=await geocode(q);if(g){const ab=ABV[g.admin1];if(ab&&ab!==$('#st').value)setState(ab,1);setLoc(g.latitude,g.longitude,g.timezone);msg.textContent='Found '+g.name+(g.admin1?', '+g.admin1:'')+' (place search). Confirm it with the pin.';return}}catch(e){}
 msg.textContent='Looking up…';
 try{const ai=window.claude&&await claude.use('sample');if(!ai){msg.textContent='Address lookup isn’t available in this view. Paste coordinates or a Google Maps link instead.';return}
 const r=await ai.json('Give the latitude and longitude of this place or address: "'+q+'". Reply with only JSON {"name":string,"lat":number,"lng":number,"tz":IANA time zone,"st":two-letter US state code or null,"confident":boolean}. Use confident false if you cannot place it.');
@@ -356,9 +358,9 @@ const STS={};'AL|Alabama|32.8|-86.8|5|C;AK|Alaska|64|-152|24|K;AZ|Arizona|34.2|-
 const STL=Object.values(STS).sort((a,b)=>a[1]<b[1]?-1:1),ABV={},FLR=[SE,EK,SWF,TB,CS,NE,PH];STL.forEach(x=>ABV[x[1]]=x[0]);
 const stOf=p=>FLR.includes(p[3])?'FL':ABV[p[3]],inSt=p=>p[3]==='My favorites'||stOf(p)===$('#st').value;
 const VN={fl:'Florida (statewide)',sf:'South Florida',se:'Southeast: Miami to Palm Beach',keys:'Florida Keys',sw:'Southwest Florida',tb:'Tampa Bay & Sarasota',cf:'Central Florida',sc:'Space Coast',ne:'Northeast Florida',bb:'Big Bend & Nature Coast',ph:'Panhandle'};
-const VW={fl:[-87.7,-79.8,24.4,31],sf:[-82,-79.9,24.5,27],se:[-80.6,-79.9,25.4,27.1],keys:[-82.9,-80.2,24.4,25.4],sw:[-82.3,-80.9,25.7,27.1],tb:[-83,-82.2,27,28.3],cf:[-82,-80.8,28,29.4],sc:[-81,-80.3,27.8,28.9],ne:[-82.9,-81.1,29.4,30.8],bb:[-84.4,-82.4,29,30.4],ph:[-87.7,-84.8,29.5,31]};
+const VW={us:[-125,-66.5,24.2,49.6],fl:[-87.7,-79.8,24.4,31],sf:[-82,-79.9,24.5,27],se:[-80.6,-79.9,25.4,27.1],keys:[-82.9,-80.2,24.4,25.4],sw:[-82.3,-80.9,25.7,27.1],tb:[-83,-82.2,27,28.3],cf:[-82,-80.8,28,29.4],sc:[-81,-80.3,27.8,28.9],ne:[-82.9,-81.1,29.4,30.8],bb:[-84.4,-82.4,29,30.4],ph:[-87.7,-84.8,29.5,31]};
 let ZM=1,PAN=[0,0],MV={c:[-83,28],k:50,cs:.88};
-function viewOpts(){$('#mz').innerHTML=($('#st').value==='FL'?Object.keys(VN).map(k=>`<option value="${k}">${VN[k]}</option>`).join(''):'<option value="state">Whole state</option>')+'<option value="p25">Around the pin, 25 miles</option><option value="p5">Around the pin, 5 miles</option><option value="p1">Around the pin, 1 mile</option>'}
+function viewOpts(){$('#mz').innerHTML='<option value="us">United States (all states)</option>'+($('#st').value==='FL'?Object.keys(VN).map(k=>`<option value="${k}">${VN[k]}</option>`).join(''):'<option value="state">Whole state</option>')+'<option value="p25">Around the pin, 25 miles</option><option value="p5">Around the pin, 5 miles</option><option value="p1">Around the pin, 1 mile</option>'}
 function geoSel(ab){const o=document.querySelector('#geoS .sel');if(o)o.classList.remove('sel');const n=document.getElementById('s-'+ab);if(n)n.classList.add('sel');$('#cty').setAttribute('d',GEO.C[ab]||'')}
 function setState(ab,keep){$('#st').value=ab;geoSel(ab);const x=STS[ab];viewOpts();$('#mz').value=ab==='FL'?'fl':'state';ZM=1;PAN=[0,0];presets(null);$('#tz').value=TZ[x[5]];
 if(!keep){const p=PL.find(q=>stOf(q)===ab);$('#lat').value=(p?p[1]:x[2]).toFixed(4);$('#lng').value=(p?p[2]:x[3]).toFixed(4);if(p&&p[4])$('#lt').value=p[4]}render()}
@@ -379,7 +381,7 @@ const pm=k/69.05,mi=[.05,.1,.25,.5,1,2,5,10,25,50,100,250,500].find(m=>m*pm>=50)
 o+=`<path d="M10 432h${(mi*pm).toFixed(1)}" stroke="var(--ink)" stroke-width="3"/><text x="10" y="426" class="lb ht">${mi} mi</text>`;
 let[px,py]=pj(s.lng,s.lat);
 if(loc)[1,2,3,4].forEach(f=>{const m=M0*f/4,r=m*pm;o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" class="rg"/><text x="${(px+3).toFixed(1)}" y="${(py-r+10).toFixed(1)}" class="lb">${fx(m,m<2?2:1)} mi</text>`});
-ALL().forEach((p,i)=>{if(!inSt(p))return;const q=pj(p[2],p[1]);if(q[0]<-4||q[0]>344||q[1]<-4||q[1]>454)return;const fv=i>=PL.length;o+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${fv?5.5:4}" fill="${fv?'var(--sun)':'var(--ac)'}" stroke="var(--sf)" data-i="${i}"><title>${esc(p[0])}</title></circle>`});
+ALL().forEach((p,i)=>{if(v!=='us'&&!inSt(p))return;const q=pj(p[2],p[1]);if(q[0]<-4||q[0]>344||q[1]<-4||q[1]>454)return;const fv=i>=PL.length;o+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${fv?5.5:4}" fill="${fv?'var(--sun)':'var(--ac)'}" stroke="var(--sf)" data-i="${i}"><title>${esc(p[0])}</title></circle>`});
 px=Math.max(0,Math.min(340,px));py=Math.max(0,Math.min(450,py));const L=loc?150:85;
 ev.filter(e=>e.mk).forEach(e=>{const a=e.az*R,sx=Math.sin(a),sy=-Math.cos(a),ex=px+L*sx,ey=py+L*sy;
 o+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="${e.k==='s'?'rs':'rm'}"/><text x="${ex.toFixed(1)}" y="${(ey+(sy>0?11:-4)).toFixed(1)}" class="lb ht" font-weight="600" text-anchor="${sx>.3?'start':sx<-.3?'end':'middle'}">${e.l} ${fmt(e.t,s.tz)}</text>`});
@@ -415,7 +417,7 @@ $('#autoev').onclick=()=>{const s=S(),a=sp(s.t,s).alt,m=mp(s.t,s).alt,mi=moonIll
 $('#ev').value=a>=25?15:a>=10?14:a>=3?13:a>=-1?12:a>=-4?10:a>=-8?8:a>=-12?6:a>=-18?3:(m>0&&mi>.5?-3:-6);render()};
 const dt=new Date();$('#date').value=dt.toLocaleDateString('en-CA');
 $('#geo').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lng').value=p.coords.longitude.toFixed(4);$('#preset').value='x';$('#tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone;$('#geomsg').textContent='';render()},()=>$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.')}catch(e){$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.'}};
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','stars','exp','wx'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','stars','exp','wx'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);$('#camera').hidden=!['stars','exp'].includes(b.dataset.t)});
 $('#find').onclick=find;
 TIPS.canyon=['Canyons and desert: shoot when the sun is low, since direct midday light flattens the rock.','Slot canyons: light is dim and bounced, so expect ISO 400 to 800 on a tripod and expose for the lit wall.','Use f/11 and focus about one third into the scene.'];
 TIPS.mount=['Mountain light changes fast: bracket first and last light and keep the sky from clipping.','Alpine lakes: a polarizer cuts glare and deepens the blue; wait for calm air for reflections.','Use f/8 to f/11 and focus at the hyperfocal distance.'];
@@ -478,6 +480,9 @@ const d=await r.json(),h=d.hourly,t=h.time.map(x=>Date.parse(x+'Z')),i=t.reduce(
 $('#cl').value=Math.round(h.cloud_cover[i]);$('#hu').value=Math.round(h.relative_humidity_2m[i]);$('#wi').value=Math.min(40,Math.round(h.wind_speed_10m[i]));$('#vi').value=Math.max(1,Math.min(10,Math.round(h.visibility[i]/1609)));$('#ra').value=Math.round(h.precipitation_probability[i]||0);
 m.textContent='Live forecast for '+dateS(t[i],s.tz)+', '+timeS(t[i],s.tz)+': clouds low '+h.cloud_cover_low[i]+'%, mid '+h.cloud_cover_mid[i]+'%, high '+h.cloud_cover_high[i]+'%; '+Math.round(h.temperature_2m[i])+'°F, dew point '+Math.round(h.dew_point_2m[i])+'°F, gusts '+Math.round(h.wind_gusts_10m[i])+' mph. Weather data by Open-Meteo.com.';render()}
 catch(e){m.textContent=e===1?'That date is outside the 16-day forecast window.':'Live weather can’t load in this published view. Host the self-hosted copy of this page on your own site to switch it on, or enter the values by hand.'}}
+async function geocode(q){const parts=q.split(',').map(x=>x.trim()),hint=(parts[1]||'').toLowerCase();
+const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(parts[0])+'&count=10&language=en&format=json&countryCode=US');if(!r.ok)throw 0;const L=((await r.json()).results)||[];if(!L.length)return null;
+return (hint&&L.find(x=>(x.admin1||'').toLowerCase().startsWith(hint)||(STS[hint.toUpperCase()]&&STS[hint.toUpperCase()][1]===x.admin1)))||L[0]}
 $('#wxlive').onclick=liveWx;
 $('#st').onchange=e=>setState(e.target.value,0);
 $('#mz').addEventListener('change',()=>{CEN=[+$('#lng').value,+$('#lat').value];ZM=1;PAN=[0,0];render()});
@@ -485,14 +490,14 @@ const zoom=f=>{ZM=Math.min(64,Math.max(.4,ZM*f));mapOnly()},pan=(x,y)=>{PAN=[PAN
 $('#zin').onclick=()=>zoom(1.6);$('#zout').onclick=()=>zoom(1/1.6);
 $('#zc').onclick=()=>{PAN=[+$('#lng').value-(MV.c[0]-PAN[0]),+$('#lat').value-(MV.c[1]-PAN[1])];render()};
 $('#pw').onclick=()=>pan(-.5,0);$('#pe').onclick=()=>pan(.5,0);$('#pn').onclick=()=>pan(0,.5);$('#ps').onclick=()=>pan(0,-.5);
-const PT=new Map();let pinD=0,lastD=0;
+const PT=new Map();let pinD=0,lastD=0,DT=null,SQ=null;
 const svgQ=e=>{const M=$('#map'),pt=M.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(M.getScreenCTM().inverse())};
-MPV.onpointerdown=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){const p=ALL()[i];setLoc(p[1],p[2]);$('#preset').value=i;if(p[4])$('#lt').value=p[4];render();return}MPV.setPointerCapture(e.pointerId);PT.set(e.pointerId,svgQ(e));pinD=e.target.dataset&&e.target.dataset.pin?1:0;lastD=0};
+MPV.onpointerdown=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){const p=ALL()[i];setLoc(p[1],p[2]);$('#preset').value=i;if(p[4])$('#lt').value=p[4];render();return}MPV.setPointerCapture(e.pointerId);DT=e.target;SQ=svgQ(e);PT.set(e.pointerId,svgQ(e));pinD=e.target.dataset&&e.target.dataset.pin?1:0;lastD=0};
 MPV.onpointermove=e=>{if(!PT.has(e.pointerId))return;const q=svgQ(e),pq=PT.get(e.pointerId);PT.set(e.pointerId,q);
 if(PT.size>1){const a=[...PT.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastD){ZM=Math.min(64,Math.max(.4,ZM*d/lastD));mapOnly()}lastD=d;pinD=0;return}
 if(pinD){mapPick2(e);return}
 PAN=[PAN[0]-(q.x-pq.x)/(MV.cs*MV.k),PAN[1]+(q.y-pq.y)/MV.k];mapOnly()};
-MPV.onpointerup=MPV.onpointercancel=e=>{PT.delete(e.pointerId);lastD=0;pinD=0};
+MPV.onpointerup=MPV.onpointercancel=e=>{if(e.type==='pointerup'&&$('#mz').value==='us'&&SQ&&DT&&DT.id&&DT.id.startsWith('s-')&&STS[DT.id.slice(2)]){const q=svgQ(e);if(Math.hypot(q.x-SQ.x,q.y-SQ.y)<4)setState(DT.id.slice(2),0)}PT.delete(e.pointerId);lastD=0;pinD=0};
 $('#pinc').onclick=()=>{$('#lng').value=MV.c[0].toFixed(4);$('#lat').value=MV.c[1].toFixed(4);$('#preset').value='x';render()};
 $('#tsl').addEventListener('input',e=>{const v=+e.target.value;$('#time').value=String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')});
 const dstep=n=>{const d=new Date($('#date').value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);$('#date').value=d.toISOString().slice(0,10);render()};

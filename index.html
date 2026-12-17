@@ -214,10 +214,12 @@ a{color:var(--ac)}
 
 <section id="t-wx" class="card" hidden>
 <h2>Weather suitability<span class="dt" data-d="dt"></span></h2>
-<p class="note">Live forecast feeds can’t load inside a published page, so read the forecast for your spot from the links below and enter the values. The scores update instantly.</p>
+<p class="note">On your own site, the live forecast fills in the conditions below automatically. In this Claude-hosted view it can’t load, so read the forecast from the links and enter the values by hand. The scores update instantly.</p>
 <p><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input id="wxauto" type="checkbox" checked style="padding:0">Use the live forecast automatically when it is available</label></p>
 <p><button id="wxlive" type="button">Get live forecast for this spot and time</button> <span id="wxmsg" class="note"></span></p>
 <p id="wxlinks"></p>
+<div id="wxnow" class="kv" style="margin:10px 0"></div>
+<svg id="wxtemp" class="pol" viewBox="0 0 300 120" style="max-width:520px"></svg>
 <div class="grid">
 <label>Cloud cover <output id="o-cl">40</output>%<input id="cl" type="range" min="0" max="100" value="40"></label>
 <label>Humidity <output id="o-hu">70</output>%<input id="hu" type="range" min="0" max="100" value="70"></label>
@@ -330,7 +332,7 @@ const la=s.lat.toFixed(3),lo=s.lng.toFixed(3);
 $('#wxlinks').innerHTML=`Forecast for this spot: <a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}">National Weather Service</a> · <a target="_blank" rel="noopener" href="https://clearoutside.com/forecast/${la}/${lo}">Clear Outside (cloud layers)</a>`;
 ['cl','hu','wi','vi','ra'].forEach(i=>$('#o-'+i).textContent=$('#'+i).value);
 landscape(s,sun,moon,mi);
-xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
+xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);wxNow(s);moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
 $('#gsat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${s.lat},${s.lng}&zoom=17&basemap=satellite`;
 }
 
@@ -524,11 +526,11 @@ const z=Math.max(1,Math.min(17,Math.round(Math.log2(S0*(window.devicePixelRatio|
 g.setAttribute('transform',`translate(${(170-c[0]*S0).toFixed(2)} ${(225+cm*S0).toFixed(2)}) scale(${S0})`);
 const key=bm+z+'|'+x0+'|'+x1+'|'+y0+'|'+y1;if(key===TLK)return;TLK=key;g.innerHTML='';if((x1-x0+1)*(y1-y0+1)>60)return;
 for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const im=document.createElementNS('http://www.w3.org/2000/svg','image');im.setAttribute('href',TU[bm](z,x,y));im.setAttribute('x',x*360/n-180);im.setAttribute('y',y*360/n-180);im.setAttribute('width',360/n+.0008);im.setAttribute('height',360/n+.0008);im.addEventListener('error',()=>{if(!TERR++)mapOnly()});g.appendChild(im)}}
-const WXV='temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_gusts_10m';
+const WXV='temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,precipitation_probability,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_gusts_10m';
 async function loadWx(s,force){const key=s.lat.toFixed(2)+','+s.lng.toFixed(2);if(!force&&WX&&WX.key===key&&Date.now()-WX.at<6e5)return WX;if(WXBUSY)return null;WXBUSY=1;
 try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat.toFixed(3)}&longitude=${s.lng.toFixed(3)}&hourly=${WXV}&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=UTC&forecast_days=16`);if(!r.ok)throw 0;const h=(await r.json()).hourly;WX={key,at:Date.now(),h,t:h.time.map(x=>Date.parse(x+'Z'))};return WX}finally{WXBUSY=0}}
 function wxAt(t){if(!WX)return null;const T=WX.t;let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m]<=t)lo=m;else hi=m}const i=Math.abs(T[lo]-t)<=Math.abs(T[hi]-t)?lo:hi;if(Math.abs(T[i]-t)>3*36e5)return null;const h=WX.h,g=k=>h[k][i];
-return{cl:g('cloud_cover'),lo:g('cloud_cover_low'),mi:g('cloud_cover_mid'),hi:g('cloud_cover_high'),hu:g('relative_humidity_2m'),wi:g('wind_speed_10m'),gu:g('wind_gusts_10m'),vi:g('visibility')/1609,rn:g('precipitation_probability')||0,te:g('temperature_2m'),dp:g('dew_point_2m')}}
+return{cl:g('cloud_cover'),lo:g('cloud_cover_low'),mi:g('cloud_cover_mid'),hi:g('cloud_cover_high'),hu:g('relative_humidity_2m'),wi:g('wind_speed_10m'),gu:g('wind_gusts_10m'),vi:g('visibility')/1609,rn:g('precipitation_probability')||0,te:g('temperature_2m'),fe:g('apparent_temperature'),dp:g('dew_point_2m')}}
 function applyWx(s,force){const w=wxAt(s.t),k=WX&&WX.key+'|'+Math.round(s.t/36e5);if(!w||(!force&&WXAPP===k))return;WXAPP=k;
 $('#cl').value=Math.round(w.cl);$('#hu').value=Math.round(w.hu);$('#wi').value=Math.min(40,Math.round(w.wi));$('#vi').value=Math.max(1,Math.min(10,Math.round(w.vi)));$('#ra').value=Math.round(w.rn);
 $('#wxmsg').textContent='Live forecast for '+dateS(s.t,s.tz)+', '+timeS(s.t,s.tz)+': clouds low '+Math.round(w.lo)+'%, mid '+Math.round(w.mi)+'%, high '+Math.round(w.hi)+'%; '+Math.round(w.te)+'\u00b0F, dew point '+Math.round(w.dp)+'\u00b0F, gusts '+Math.round(w.gu)+' mph. Weather data by Open-Meteo.com.'}
@@ -589,6 +591,16 @@ $('#favexp').onclick=()=>{const b=new Blob([JSON.stringify(FAV,null,1)],{type:'a
 $('#favimp').onclick=()=>$('#favfile').click();
 $('#favfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;let n=0;a.forEach(p=>{if(Array.isArray(p)&&isFinite(p[1])&&isFinite(p[2])&&!FAV.some(q=>q[0]===String(p[0]).slice(0,60)&&Math.abs(q[1]-p[1])<1e-4&&Math.abs(q[2]-p[2])<1e-4)){FAV.push([String(p[0]).slice(0,60),+p[1],+p[2],'My favorites',p[4]||'beach',p[5]||'']);n++}});saveFav();presets(null);$('#geomsg').textContent='Imported '+n+' new favorites.';render()}catch(x){$('#geomsg').textContent='That file isn’t a Fieldlight favorites export.'}e.target.value=''};
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function wxNow(s){const el=$('#wxnow'),svg=$('#wxtemp'),w=wxAt(s.t);
+if(!w){svg.innerHTML='';el.innerHTML='<div><b>'+(WX?'Outside the forecast':'Not loaded')+'</b><span>'+(WX?'This date is beyond the 16-day forecast, so live values are not available.':'Temperature and the other live values appear here once the live forecast loads. It works on your own site, not in this view.')+'</span></div>';return}
+const F=v=>Math.round(v)+'°F ('+Math.round((v-32)*5/9)+'°C)',c=(b,l)=>`<div><b>${b}</b><span>${l}</span></div>`;
+el.innerHTML=c(F(w.te),'Temperature at the chosen time')+c(F(w.fe),'Feels like')+c(F(w.dp),'Dew point'+(w.te-w.dp<5?': dew and fog likely':''))+c(Math.round(w.hu)+'%','Humidity')+c(Math.round(w.wi)+' mph','Wind, gusts '+Math.round(w.gu)+' mph')+c(fx(w.vi,1)+' mi','Visibility')+c(Math.round(w.cl)+'%','Cloud cover: low '+Math.round(w.lo)+'%, mid '+Math.round(w.mi)+'%, high '+Math.round(w.hi)+'%')+c(Math.round(w.rn)+'%','Chance of rain');
+const pts=[];for(let i=0;i<=24;i++){const q=wxAt(s.t0+(s.t1-s.t0)*i/24);if(q)pts.push([i*12.5,q.te])}
+if(pts.length<5){svg.innerHTML='';return}
+const mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),rv=(mx-mn)||1,y=v=>95-(v-mn)/rv*75;
+let o=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+' '+y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--sun)" stroke-width="2.5"/><path d="M${((s.t-s.t0)/(s.t1-s.t0)*300).toFixed(1)} 5V100" stroke="var(--cur)" stroke-width="1.5"/><text x="2" y="14" class="lb">${Math.round(mx)}°F</text><text x="2" y="${(y(mn)-3).toFixed(1)}" class="lb">${Math.round(mn)}°F</text>`;
+[0,6,12,18,24].forEach(q=>o+=`<text x="${q*12.5}" y="114" class="lb" text-anchor="${q===24?'end':q===0?'start':'middle'}">${q===0||q===24?'12 AM':q===12?'Noon':q%12+(q<12?' AM':' PM')}</text>`);
+svg.innerHTML=o}
 $('#st').onchange=e=>setState(e.target.value,0);
 $('#mz').addEventListener('change',()=>{CEN=[+$('#lng').value,+$('#lat').value];ZM=1;PAN=[0,0];render()});
 const zoom=f=>{ZM=Math.min(64,Math.max(.4,ZM*f));mapOnly()},pan=(x,y)=>{PAN=[PAN[0]+x*170/MV.s,PAN[1]+y*225/MV.s];mapOnly()};

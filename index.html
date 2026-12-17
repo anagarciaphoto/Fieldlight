@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fieldlight – Photo Planner</title>
-<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, a United States map with tap-to-select states, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather with a 7-day outlook, and street, satellite and terrain maps when self-hosted, tides and waves, subject-pin alignments, a live compass, meteor showers, eclipses, Milky Way windows and offline install, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
+<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, a United States map with tap-to-select states, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather with a 7-day outlook, and street, satellite and terrain maps when self-hosted, tides and waves, subject-pin alignments, a live compass, meteor showers, eclipses, Milky Way windows, shot plans, a shot log, a caption helper and offline install, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b7a75"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@ button.sec{background:var(--bg);color:var(--ink);border-color:var(--ln)}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
 nav button{background:var(--sf);color:var(--ink);border-color:var(--ln);white-space:normal;line-height:1.2;padding:9px 6px;font-size:.9rem}
 .map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.map text,#ov path,#ov line,#ov ellipse,#ov .rg{pointer-events:none}.ti #geoS path{fill:none;stroke:#ffd23f;stroke-width:1.2}.ti #geoS path.sel{fill:none;stroke-width:2.2}.ti .cty{stroke:#fff;opacity:.75}.ti .lb{fill:#111;stroke:#fff;stroke-width:3px;paint-order:stroke}
-.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.subtabs button{background:var(--bg);color:var(--ink);border-color:var(--ln);font-size:.88rem;padding:7px 10px}.subtabs button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}.xp{display:none}.xp.on{display:block}.xp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.subtabs button{background:var(--bg);color:var(--ink);border-color:var(--ln);font-size:.88rem;padding:7px 10px}.subtabs button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}.xp{display:none}.xp.on{display:block}.xp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}.lp{display:none}.lp.on{display:block}.lp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 8px;width:100%}
 .lb.ht{fill:var(--ink);stroke:var(--sf);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-size:10px}
 .land{fill:var(--ln);stroke:var(--mu);stroke-width:1}.keys{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}
 .rs{stroke:var(--sun);stroke-width:2.5}.rm{stroke:var(--moon);stroke-width:2.5;stroke-dasharray:5 3}
@@ -63,7 +63,7 @@ a{color:var(--ac)}
 </head>
 <body>
 <main>
-<h1>Fieldlight</h1>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h1>Fieldlight</h1><button id="inst" type="button" hidden>Install app</button></div><p id="inote" class="note" hidden></p>
 <p class="sub">Scout the light, the moon and the stars before you leave the house.</p>
 
 <section class="card" aria-label="Location and time">
@@ -104,6 +104,7 @@ a{color:var(--ac)}
 <button role="tab" data-t="stars" aria-selected="false">Stars</button>
 <button role="tab" data-t="exp" aria-selected="false">Exposure</button>
 <button role="tab" data-t="wx" aria-selected="false">Weather</button>
+<button role="tab" data-t="log" aria-selected="false">Plans &amp; log</button>
 </nav>
 
 <section id="t-map" class="card">
@@ -143,6 +144,33 @@ a{color:var(--ac)}
 <h2 style="margin-top:16px">Sun and moon elevation<span class="dt" data-d="day"></span></h2>
 <svg id="elev" class="pol" viewBox="0 0 300 150" style="max-width:520px"></svg>
 <div class="lg"><span><i style="background:var(--sun)"></i>Sun</span><span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--cur)"></i>Chosen time</span></div>
+</section>
+
+<section id="t-log" class="card" hidden>
+<h2>Plans and shot log</h2>
+<p class="note">Everything here is saved in this browser. Use Backup in the Shot log section to move it to another device.</p>
+<div id="lgtabs" class="subtabs"><button type="button" data-l="plans" aria-pressed="true">Shot plans</button><button type="button" data-l="log" aria-pressed="false">Shot log</button><button type="button" data-l="cap" aria-pressed="false">Caption helper</button></div>
+<div class="lp on" data-l="plans">
+<h3>Save a plan</h3><p class="note">A plan saves the spot, date and time currently set in the planner. Set them on the Map tab first.</p>
+<div class="grid"><label>Plan name<input id="plname" placeholder="Sunrise at Playalinda"></label><label>What are you shooting?<select id="pt"><option>Sunrise</option><option>Sunset</option><option>Moonrise</option><option>Milky Way</option><option>Wildlife</option><option>Other</option></select></label></div>
+<label style="margin-top:8px">Notes<textarea id="pnotes" rows="2" placeholder="Park at the north lot, arrive 45 minutes early"></textarea></label>
+<p><button id="pbtn" type="button">Save plan</button> <span id="pmsg" class="note"></span></p>
+<h3 style="margin-top:14px">Your plans</h3><div id="plist"></div>
+</div>
+<div class="lp" data-l="log">
+<h3>Log a shot</h3><p class="note">A log entry uses the spot, date and time in the planner and the settings on your camera card. Change those first, then add the entry.</p>
+<div class="grid"><label>Subject<input id="ls" placeholder="Egrets at sunrise"></label><label>Shutter<select id="lsh"></select></label><label>Rating<select id="lr"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></div>
+<label style="margin-top:8px">Notes<textarea id="ln" rows="2"></textarea></label>
+<p><button id="lbtn" type="button">Add to log</button> <span id="lmsg" class="note"></span></p>
+<div class="scroll"><table id="llist"></table></div>
+<p style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" id="lcsv" type="button">Export CSV</button><button class="sec" id="lbk" type="button">Backup everything</button><button class="sec" id="lrs" type="button">Restore backup</button><input id="lfile" type="file" accept="application/json,.json" hidden></p>
+</div>
+<div class="lp" data-l="cap">
+<h3>Caption helper</h3><p class="note">Builds a caption from a logged shot, or from the planner as it is now. Hashtags change with the platform, and the caption ends with a print-sales line.</p>
+<div class="grid"><label>Shot<select id="cs"></select></label><label>Platform<select id="cpf"><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="fb">Facebook</option><option value="pin">Pinterest</option></select></label><label>Style<select id="cst"><option value="short">Short</option><option value="story">Story</option><option value="print">Print listing</option></select></label></div>
+<label style="margin-top:8px">Caption<textarea id="cout" rows="9"></textarea></label>
+<p><button id="ccopy" type="button">Copy caption</button> <span id="ccmsg" class="note"></span></p>
+</div>
 </section>
 
 <section id="t-compass" class="card" hidden>
@@ -342,7 +370,7 @@ const la=s.lat.toFixed(3),lo=s.lng.toFixed(3);
 $('#wxlinks').innerHTML=`Forecast for this spot: <a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}">National Weather Service</a> · <a target="_blank" rel="noopener" href="https://clearoutside.com/forecast/${la}/${lo}">Clear Outside (cloud layers)</a>`;
 ['cl','hu','wi','vi','ra'].forEach(i=>$('#o-'+i).textContent=$('#'+i).value);
 landscape(s,sun,moon,mi);
-xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);wxNow(s);camUse();splitExp();moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
+xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);wxNow(s);camUse();splitExp();capOut();moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
 $('#gsat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${s.lat},${s.lng}&zoom=17&basemap=satellite`;
 }
 
@@ -460,7 +488,7 @@ $('#autoev').onclick=()=>{const s=S(),a=sp(s.t,s).alt,m=mp(s.t,s).alt,mi=moonIll
 $('#ev').value=a>=25?15:a>=10?14:a>=3?13:a>=-1?12:a>=-4?10:a>=-8?8:a>=-12?6:a>=-18?3:(m>0&&mi>.5?-3:-6);render()};
 const dt=new Date();$('#date').value=dt.toLocaleDateString('en-CA');
 $('#geo').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lng').value=p.coords.longitude.toFixed(4);$('#preset').value='x';$('#tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone;$('#geomsg').textContent='';render()},()=>$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.')}catch(e){$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.'}};
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','compass','stars','exp','wx'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);$('#camera').hidden=!['stars','exp'].includes(b.dataset.t)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','compass','stars','exp','wx','log'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);$('#camera').hidden=!['stars','exp'].includes(b.dataset.t)});
 $('#find').onclick=find;
 TIPS.canyon=['Canyons and desert: shoot when the sun is low, since direct midday light flattens the rock.','Slot canyons: light is dim and bounced, so expect ISO 400 to 800 on a tripod and expose for the lit wall.','Use f/11 and focus about one third into the scene.'];
 TIPS.mount=['Mountain light changes fast: bracket first and last light and keep the sky from clipping.','Alpine lakes: a polarizer cuts glare and deepens the blue; wait for calm air for reflections.','Use f/8 to f/11 and focus at the hyperfocal distance.'];
@@ -618,6 +646,51 @@ if(m&&+m[1]>8000)sp.innerHTML+='<br><span class="warn">Faster than most cameras 
 $('#dofgrid').appendChild($('#dist').closest('label'));
 document.querySelectorAll('#xtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#xtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.xp').forEach(p=>p.classList.toggle('on',p.dataset.x===b.dataset.x))});
 $('#usecam').onclick=()=>{$('#b_iso').value=$('#iso').value;$('#b_ap').value=$('#ap').value;render()};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let PLANS=LS.get('fl-plans').filter(p=>p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)),LOG=LS.get('fl-log').filter(p=>p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)),DEF=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),CHK=['Tripod','ND or polarizer filters','Spare batteries and cards','Remote or timer','Headlamp (red light)','Lens cloth','Rain cover','Bug spray','Water and snacks'],
+LP={'Daylight':'in daylight','Golden hour':'during golden hour','Civil twilight':'during blue hour','Nautical twilight':'in twilight','Astronomical twilight':'in late twilight','Night':'at night'},
+TAGS={sunrise:'#sunrise #sunrisephotography #goldenhour',sunset:'#sunset #sunsetphotography #goldenhour',moon:'#moonphotography #moon #lunarphotography',eclipse:'#lunareclipse #bloodmoon #eclipsephotography',milky:'#milkyway #astrophotography #nightphotography',star:'#astrophotography #nightsky',bird:'#birdphotography #wildlifephotography',egret:'#birdphotography #wildlifephotography',beach:'#beachphotography #oceanphotography',everglades:'#everglades #evergladesnationalpark',wild:'#wildlifephotography #naturephotography',flower:'#floralphotography #flowerphotography'},
+RTAG={'Southeast':'#southfloridaphotographer #miamiphotographer #browardcounty','Everglades & Keys':'#everglades #floridakeys','Southwest':'#swfl #naples','Tampa Bay & Sarasota':'#tampabay #tampaphotographer','Central & Space Coast':'#spacecoast #visitflorida','Northeast':'#jacksonville #staugustine','Panhandle & Big Bend':'#floridapanhandle #30a'};
+const dl=(txt,type,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+const placeName=s=>{const i=+$('#preset').value,p=isFinite(i)&&ALL()[i];if(p)return p[0];let n=null,bt=.6;ALL().forEach(q=>{const d=bd(s.lat,s.lng,q[1],q[2]).d;if(d<bt){bt=d;n=q[0]}});return n||$('#addr').value.trim()||s.lat.toFixed(3)+', '+s.lng.toFixed(3)};
+const planT=p=>{const[y,m,d]=p.date.split('-').map(Number),[h,mi]=p.time.split(':').map(Number);return l2u(y,m,d,h,mi,p.tz)};
+function dayInfo(p,t){const[y,m,d]=p.date.split('-').map(Number),t0=l2u(y,m,d,0,0,p.tz),t1=l2u(y,m,d+1,0,0,p.tz),s2={lat:p.lat,lng:p.lng,tz:p.tz,t0,t1},x=cross(q=>sp(q,s2).alt,-.833,t0,t1),sr=(x.find(o=>o.up)||{}).t,ss=(x.find(o=>!o.up)||{}).t,mi=moonIll(t);return(sr?'Sunrise '+fmt(sr,p.tz):'')+(ss?(sr?', ':'')+'sunset '+fmt(ss,p.tz):'')+'. Moon: '+phName(mi.ph)+', '+Math.round(mi.f*100)+'% lit.'}
+function plansUI(){const el=$('#plist');if(!PLANS.length){el.innerHTML='<p class="note">No plans yet. Set a spot, date and time on the Map tab, then save a plan above.</p>';return}
+el.innerHTML=PLANS.map(p=>{const t=planT(p),dd=Math.round((t-Date.now())/DAY),rel=dd>0?'in '+dd+' day'+(dd>1?'s':''):dd===0?'today':Math.abs(dd)+' day'+(dd<-1?'s':'')+' ago',dn=Array.isArray(p.done)?p.done:[];
+return `<div style="border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0"><b>${esc(p.name)}</b><br><span class="note">${esc(p.target)} · ${esc(p.place)}<br>${dateS(t,p.tz)} at ${timeS(t,p.tz)} (${rel})<br>${dayInfo(p,t)}</span>${p.notes?`<p style="margin:6px 0">${esc(p.notes)}</p>`:''}<details><summary>Checklist (${dn.length}/${CHK.length})</summary>${CHK.map((c,i)=>`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" data-pc="${p.id}|${i}" ${dn.includes(i)?'checked':''} style="padding:0">${c}</label>`).join('')}</details><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sec" data-po="${p.id}">Open in planner</button><button class="sec" data-pi="${p.id}">Add to calendar</button><button class="sec" data-pd="${p.id}">Delete</button></div></div>`}).join('')}
+function icsDownload(p){const t=planT(p),f=x=>new Date(x).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',e2=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),desc=p.target+'. '+dayInfo(p,t)+(p.notes?' Notes: '+p.notes:'')+' Map: https://www.google.com/maps?q='+p.lat.toFixed(5)+','+p.lng.toFixed(5);
+dl(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Fieldlight//EN','BEGIN:VEVENT','UID:'+p.id+'@fieldlight','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(t),'DTEND:'+f(t+54e5),'SUMMARY:'+e2(p.name),'LOCATION:'+e2(p.place),'DESCRIPTION:'+e2(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Fieldlight reminder','TRIGGER:-PT60M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar',(p.name.replace(/[^a-z0-9]+/gi,'-').slice(0,40)||'plan')+'.ics')}
+$('#pbtn').onclick=()=>{const s=S(),nm=($('#plname').value.trim()||$('#pt').value+' at '+placeName(s)).slice(0,80);PLANS.unshift({id:uid(),name:nm,lat:s.lat,lng:s.lng,tz:s.tz,date:$('#date').value,time:$('#time').value,place:placeName(s),target:$('#pt').value,notes:$('#pnotes').value.slice(0,500),done:[]});LS.set('fl-plans',PLANS);$('#plname').value='';$('#pnotes').value='';$('#pmsg').textContent='Plan saved.';plansUI()};
+$('#plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.po||b.dataset.pi||b.dataset.pd,p=PLANS.find(x=>x.id===id);if(!p)return;
+if(b.dataset.pd){PLANS=PLANS.filter(x=>x.id!==id);LS.set('fl-plans',PLANS);plansUI()}else if(b.dataset.po){$('#date').value=p.date;$('#time').value=p.time;$('#tz').value=p.tz;setLoc(p.lat,p.lng,p.tz);document.querySelector('#tabs button[data-t=map]').click()}else icsDownload(p)};
+$('#plist').onchange=e=>{const c=e.target.dataset.pc;if(!c)return;const[id,i]=c.split('|'),p=PLANS.find(x=>x.id===id);if(!p)return;const n=+i,dn=Array.isArray(p.done)?p.done:[];p.done=e.target.checked?[...new Set([...dn,n])]:dn.filter(x=>x!==n);LS.set('fl-plans',PLANS);e.target.closest('details').querySelector('summary').textContent='Checklist ('+p.done.length+'/'+CHK.length+')'};
+$('#lsh').innerHTML=SH3.map(v=>`<option value="${v}"${v==='1/125'?' selected':''}>${v.includes('/')?v:v+' s'}</option>`).join('');
+$('#lbtn').onclick=()=>{const s=S(),mi=moonIll(s.t);LOG.unshift({id:uid(),subject:($('#ls').value.trim()||'Untitled shot').slice(0,80),lat:s.lat,lng:s.lng,tz:s.tz,t:s.t,place:placeName(s),iso:+$('#iso').value,ap:+$('#ap').value,sh:$('#lsh').selectedOptions[0].text,fl:+$('#fl').value,rating:+$('#lr').value,notes:$('#ln').value.slice(0,500),moon:phName(mi.ph),lit:Math.round(mi.f*100),light:LP[lightName(sp(s.t,s).alt)]});LS.set('fl-log',LOG);$('#ls').value='';$('#ln').value='';$('#lmsg').textContent='Added to your log.';logUI()};
+function logUI(){const t=$('#llist');t.innerHTML=LOG.length?'<tr><th>Shot</th><th>Settings</th><th></th></tr>'+LOG.map(e=>`<tr><td><b>${esc(e.subject)}</b><br><span class="note">${dateS(e.t,e.tz)}, ${timeS(e.t,e.tz)}<br>${esc(e.place)}<br>${'★'.repeat(Math.max(0,Math.min(5,e.rating||0)))} ${esc(e.moon)} ${e.lit}%</span></td><td>${e.fl} mm<br>f/${e.ap}<br>${esc(e.sh)}<br>ISO ${e.iso}</td><td><button class="sec" data-lc="${e.id}">Caption</button><br><button class="sec" data-ld="${e.id}" style="margin-top:6px">Delete</button></td></tr>`).join(''):'<tr><td>No shots logged yet.</td></tr>';capOpts()}
+$('#llist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){LOG=LOG.filter(x=>x.id!==b.dataset.ld);LS.set('fl-log',LOG);logUI()}else if(b.dataset.lc){$('#cs').value=b.dataset.lc;capOut();document.querySelector('#lgtabs button[data-l=cap]').click()}};
+$('#lcsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl([['date','time','place','subject','iso','aperture','shutter','focal_mm','rating','moon','lit_percent','light','lat','lng','notes'].join(',')].concat(LOG.map(e=>[dateS(e.t,e.tz),timeS(e.t,e.tz),e.place,e.subject,e.iso,e.ap,e.sh,e.fl,e.rating,e.moon,e.lit,e.light,e.lat,e.lng,e.notes].map(q).join(','))).join('\r\n'),'text/csv','fieldlight-shot-log.csv')};
+$('#lbk').onclick=()=>dl(JSON.stringify({app:'fieldlight',v:1,fav:FAV,plans:PLANS,log:LOG},null,1),'application/json','fieldlight-backup.json');
+$('#lrs').onclick=()=>$('#lfile').click();
+$('#lfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='fieldlight')throw 0;let n=0;(j.plans||[]).forEach(p=>{if(p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)&&!PLANS.some(x=>x.id===p.id)){PLANS.push(p);n++}});(j.log||[]).forEach(p=>{if(p&&p.id&&isFinite(p.lat)&&isFinite(p.lng)&&!LOG.some(x=>x.id===p.id)){LOG.push(p);n++}});(j.fav||[]).forEach(p=>{if(Array.isArray(p)&&isFinite(p[1])&&isFinite(p[2])&&!FAV.some(q=>q[0]===p[0]&&Math.abs(q[1]-p[1])<1e-4)){FAV.push([String(p[0]).slice(0,60),+p[1],+p[2],'My favorites',p[4]||'beach',p[5]||'']);n++}});
+PLANS.sort((a,b)=>planT(b)-planT(a));LOG.sort((a,b)=>b.t-a.t);LS.set('fl-plans',PLANS);LS.set('fl-log',LOG);saveFav();presets(null);plansUI();logUI();$('#lmsg').textContent='Restored '+n+' items.'}catch(x){$('#lmsg').textContent='That is not a Fieldlight backup file.'}e.target.value=''};
+function capTags(e,pf){const txt=(e.subject+' '+e.place+' '+(e.notes||'')).toLowerCase(),out=[];Object.keys(TAGS).forEach(k=>{if(txt.includes(k))out.push(...TAGS[k].split(' '))});
+const sp0=ALL().find(p=>p[0]===e.place),reg=sp0&&sp0[3];if(reg&&RTAG[reg])out.push(...RTAG[reg].split(' '));out.push(e.lat>24&&e.lat<31.1&&e.lng>-87.7&&e.lng<-79.8?'#floridaphotography':'#landscapephotography','#naturephotography');
+const u=[...new Set(out)].slice(0,{ig:11,tt:4,fb:2,pin:5}[pf]);u.push('#anagarciaphoto');return u.join(' ')}
+function makeCaption(e,pf,st){const when=dateS(e.t,e.tz),lp=e.light||'',set=e.fl+' mm, f/'+e.ap+', '+e.sh+', ISO '+e.iso,cta={ig:'Fine art prints available. Link in bio.',tt:'Fine art prints available. Link in bio.',fb:'Fine art prints available at anagarciaphoto.com',pin:'Available as a fine art print at anagarciaphoto.com'}[pf];
+let body=st==='short'?`${e.subject}, ${e.place}, ${lp}.`:st==='story'?`${e.subject} at ${e.place}. I was there ${lp} on ${when}, with the ${/moon$/i.test(e.moon)?e.moon.toLowerCase():e.moon.toLowerCase()+' moon'} (${e.lit}% lit).${e.notes?' '+e.notes:''}`:`${e.subject}, ${e.place}. Captured ${lp} on ${when}.${e.notes?' '+e.notes:''}`;
+if(st!=='short'&&pf!=='tt')body+='\n\nShot at '+set+'.';return body+'\n\n'+cta+'\n\n\ud83d\udccd '+e.place+'\n'+capTags(e,pf)}
+function nowEntry(){const s=S(),mi=moonIll(s.t);return{subject:$('#ls').value.trim()||'Landscape',lat:s.lat,lng:s.lng,tz:s.tz,t:s.t,place:placeName(s),iso:+$('#iso').value,ap:+$('#ap').value,sh:$('#lsh').selectedOptions[0].text,fl:+$('#fl').value,notes:'',moon:phName(mi.ph),lit:Math.round(mi.f*100),light:LP[lightName(sp(s.t,s).alt)]}}
+function capOut(){if(document.activeElement===$('#cout'))return;const e=$('#cs').value==='now'?nowEntry():LOG.find(x=>x.id===$('#cs').value)||nowEntry();$('#cout').value=makeCaption(e,$('#cpf').value,$('#cst').value)}
+function capOpts(){const cur=$('#cs').value;$('#cs').innerHTML='<option value="now">Current planner moment</option>'+LOG.map(e=>`<option value="${e.id}">${esc(e.subject)} (${dateS(e.t,e.tz)})</option>`).join('');if([...$('#cs').options].some(o=>o.value===cur))$('#cs').value=cur;capOut()}
+$('#ccopy').onclick=async()=>{const t=$('#cout');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}$('#ccmsg').textContent='Copied. Paste it into your post.'};
+document.querySelectorAll('#lgtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lgtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.lp').forEach(p=>p.classList.toggle('on',p.dataset.l===b.dataset.l))});
+plansUI();logUI();
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone,iosUA=/iphone|ipad|ipod/i.test(navigator.userAgent),hosted=!/claude/.test(location.hostname);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;if(!standalone())$('#inst').hidden=false});
+window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;$('#inote').hidden=true});
+if(hosted&&iosUA&&!standalone())$('#inst').hidden=false;
+$('#inst').onclick=async()=>{if(DEF){DEF.prompt();await DEF.userChoice;DEF=null;$('#inst').hidden=true}else{const n=$('#inote');n.hidden=false;n.textContent=iosUA?'On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.':'Use your browser menu and choose Install app or Add to Home Screen.'}};
 $('#st').onchange=e=>setState(e.target.value,0);
 $('#mz').addEventListener('change',()=>{CEN=[+$('#lng').value,+$('#lat').value];ZM=1;PAN=[0,0];render()});
 const zoom=f=>{ZM=Math.min(64,Math.max(.4,ZM*f));mapOnly()},pan=(x,y)=>{PAN=[PAN[0]+x*170/MV.s,PAN[1]+y*225/MV.s];mapOnly()};

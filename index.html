@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Fieldlight – Photo Planner</title>
-<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, a United States map with tap-to-select states, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather with a 7-day outlook, and street, satellite and terrain maps when self-hosted, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
+<meta name="claude:search" content="Fieldlight is a photography planning tool similar to PhotoPills or Lightcast. Pick a location, date and time to see sun and moon rise and set bearings, golden hour, twilight, Milky Way core position, star trail planning, exposure and depth of field calculators, and weather suitability scores. Map planner with panning and pinch zoom, a United States map with tap-to-select states, US state and county outlines, a time slider, a moon calendar with supermoons, best-time scores, a PhotoPills-style exposure calculator, timelapse and fix-my-shot tools, live Open-Meteo weather with a 7-day outlook, and street, satellite and terrain maps when self-hosted, tides and waves, subject-pin alignments, a live compass, meteor showers, eclipses, Milky Way windows and offline install, Florida regions and a state picker, a draggable pin, address, place-name or coordinate lookup, and sun and moon bearing lines with times in miles; spots across the US, saved favorites and a landscape exposure guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a75"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eaf1f0;--sf:#fff;--ink:#0f2a33;--mu:#4d646b;--ln:#c8d8d8;--ac:#0b7a75;--sun:#d98d00;--moon:#5b6c8f;--d:#f3dc8a;--g:#f2a93b;--c:#7fa6d6;--n:#4a6fa5;--a:#2d4a7a;--k:#101c33;--cur:#c0392b;--st:#7a3fa0}
@@ -76,6 +77,7 @@ a{color:var(--ac)}
 </div>
 <div style="display:flex;gap:6px;margin-top:10px"><input id="addr" style="flex:1" placeholder="Address, place name, coordinates or a Google Maps link" aria-label="Address or coordinates"><button id="find" type="button">Find</button></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="favname" style="flex:1" placeholder="Name this spot to save it" aria-label="Favorite name"><button class="sec" id="favadd" type="button">Save favorite</button><button class="sec" id="favdel" type="button">Remove</button></div>
+<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sec" id="favexp" type="button">Export favorites</button><button class="sec" id="favimp" type="button">Import favorites</button><input id="favfile" type="file" accept="application/json,.json" hidden></div>
 <p class="note"><button class="sec" id="geo" type="button">Use my location</button> <span id="geomsg">Favorites are kept in this browser. Drag the pin on the Map tab to fine-tune.</span></p>
 </section>
 
@@ -97,6 +99,7 @@ a{color:var(--ac)}
 <button role="tab" data-t="best" aria-selected="false">Best time</button>
 <button role="tab" data-t="sun" aria-selected="false">Sun &amp; Moon</button>
 <button role="tab" data-t="moon" aria-selected="false">Moon view</button>
+<button role="tab" data-t="compass" aria-selected="false">Compass</button>
 <button role="tab" data-t="stars" aria-selected="false">Stars</button>
 <button role="tab" data-t="exp" aria-selected="false">Exposure</button>
 <button role="tab" data-t="wx" aria-selected="false">Weather</button>
@@ -112,6 +115,10 @@ a{color:var(--ac)}
 <p class="note" id="mapnote"></p>
 <p class="note" id="attr"></p>
 <p><a id="osm" target="_blank" rel="noopener">Open in OpenStreetMap</a> · <a id="gmap" target="_blank" rel="noopener">Open in Google Maps</a> · <a id="gsat" target="_blank" rel="noopener">Satellite view (Google Maps)</a></p>
+<h2 style="margin-top:16px">Subject pin and alignments</h2>
+<p class="note">Place a blue subject pin on a lighthouse, pier or landmark and drag it into position. Fieldlight then finds when the sun or moon rises or sets behind it, as seen from your red pin. It uses the straight-line bearing and the subject height, and ignores terrain.</p>
+<div class="grid"><label>Subject height (m)<input id="subh" type="number" value="30" min="1"></label><div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap"><button class="sec" id="subtog" type="button">Place subject pin</button><button id="subbtn" type="button">Find alignments</button></div></div>
+<p class="note" id="subinfo"></p><div id="subres" class="scroll"></div>
 </section>
 
 <section id="t-best" class="card" hidden>
@@ -137,6 +144,14 @@ a{color:var(--ac)}
 <div class="lg"><span><i style="background:var(--sun)"></i>Sun</span><span><i style="background:var(--moon)"></i>Moon</span><span><i style="background:var(--cur)"></i>Chosen time</span></div>
 </section>
 
+<section id="t-compass" class="card" hidden>
+<h2>Live compass<span class="dt" data-d="dt"></span></h2>
+<p class="note">Point your phone to see where the sun and moon are relative to you at the chosen time. Tap Set time to now for use in the field. It needs a phone with a compass and your permission.</p>
+<p><button id="cstart" type="button">Start compass</button> <button class="sec" id="cnow" type="button">Set time to now</button> <span id="cmsg" class="note"></span></p>
+<svg id="csvg" class="pol" viewBox="-110 -115 220 225"></svg>
+<div id="cinfo" class="kv" style="margin-top:10px"></div>
+</section>
+
 <section id="t-sun" class="card" hidden>
 <h2>Sun and moon through the day<span class="dt" data-d="day"></span></h2>
 <svg id="sunchart" class="pol" viewBox="0 0 320 320"></svg>
@@ -160,6 +175,11 @@ a{color:var(--ac)}
 <div class="lg"><span style="color:var(--st)">Purple lines show how each star drifts over your session, which is the shape of your star trails.</span></div>
 <div id="startools" class="kv" style="margin-top:12px"></div>
 <h2 style="margin-top:16px">Dark-sky windows<span class="dt" data-d="daym"></span></h2><div id="dark" class="note"></div>
+<h2 style="margin-top:16px">Milky Way core<span class="dt" data-d="day"></span></h2><div id="mwday" class="note"></div><div class="scroll"><table id="mwmon"></table></div>
+<h2 style="margin-top:16px">Meteor showers</h2><div class="scroll"><table id="meteors"></table></div>
+<p class="note">Peak dates shift by a day from year to year. Rates are the ideal hourly maximum under dark skies.</p>
+<h2 style="margin-top:16px">Eclipses</h2><div class="scroll"><table id="eclipses"></table></div>
+<p class="note">Only eclipses that can be seen from the United States are listed. Check timeanddate.com for exact local times, and use proper solar filters for any solar eclipse.</p>
 <h2 style="margin-top:16px">Stars above the horizon<span class="dt" data-d="dt"></span></h2>
 <div class="scroll"><table id="startbl"></table></div>
 </section>
@@ -206,6 +226,11 @@ a{color:var(--ac)}
 <label>Rain chance <output id="o-ra">10</output>%<input id="ra" type="range" min="0" max="100" value="10"></label>
 </div>
 <div id="wx" style="margin-top:12px"></div>
+<h2 style="margin-top:18px">Tides and waves<span class="dt" data-d="dt"></span></h2>
+<p class="note" id="seamsg"></p>
+<svg id="tide" class="pol" viewBox="0 0 300 150" style="max-width:520px"></svg>
+<div id="seainfo" class="kv" style="margin-top:8px"></div>
+<p class="note">Tide and wave values come from the Open-Meteo marine model, which is coarse near the coast. Use NOAA tide tables for exact times. Dots mark high (gold) and low (blue-grey) tides.</p>
 </section>
 </main>
 
@@ -305,7 +330,7 @@ const la=s.lat.toFixed(3),lo=s.lng.toFixed(3);
 $('#wxlinks').innerHTML=`Forecast for this spot: <a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}">National Weather Service</a> · <a target="_blank" rel="noopener" href="https://clearoutside.com/forecast/${la}/${lo}">Clear Outside (cloud layers)</a>`;
 ['cl','hu','wi','vi','ra'].forEach(i=>$('#o-'+i).textContent=$('#'+i).value);
 landscape(s,sun,moon,mi);
-xcalc();tlc();scores(s,mi);outlook(s);moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
+xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
 $('#gsat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${s.lat},${s.lng}&zoom=17&basemap=satellite`;
 }
 
@@ -390,7 +415,9 @@ px=Math.max(0,Math.min(340,px));py=Math.max(0,Math.min(450,py));const L=loc?150:
 ev.filter(e=>e.mk).forEach(e=>{const a=e.az*R,sx=Math.sin(a),sy=-Math.cos(a),ex=px+L*sx,ey=py+L*sy;
 o+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="${e.k==='s'?'rs':'rm'}"/><text x="${ex.toFixed(1)}" y="${(ey+(sy>0?11:-4)).toFixed(1)}" class="lb ht" font-weight="600" text-anchor="${sx>.3?'start':sx<-.3?'end':'middle'}">${e.l} ${fmt(e.t,s.tz)}</text>`});
 [[sp(s.t,s),'var(--sun)','Sun'],[mp(s.t,s),'var(--moon)','Moon']].forEach(([p,col,n])=>{const a=p.az*R,x=px+L*.55*Math.sin(a),y=py-L*.55*Math.cos(a);o+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="var(--ink)" opacity="${p.alt>=0?1:.45}"/><text x="${(x+9).toFixed(1)}" y="${(y+3).toFixed(1)}" class="lb ht">${n} ${fx(p.alt)}°${p.alt<0?' (down)':''}</text>`});
-o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" class="pin" data-pin="1"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="22" fill="transparent" data-pin="1"/><path d="M164 225h12M170 219v12" stroke="var(--ink)" opacity=".4"/>`;$('#ov').innerHTML=o;
+o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" class="pin" data-pin="1"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="22" fill="transparent" data-pin="1"/><path d="M164 225h12M170 219v12" stroke="var(--ink)" opacity=".4"/>`;
+if(SUB){const q=pj(SUB[1],SUB[0]),b=bd(s.lat,s.lng,SUB[0],SUB[1]);o+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#1e6fff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="7" fill="#1e6fff" stroke="#fff" stroke-width="2" data-sub="1"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="20" fill="transparent" data-sub="1"/><text x="${(q[0]+10).toFixed(1)}" y="${(q[1]-8).toFixed(1)}" class="lb ht">Subject ${fx(b.d,2)} mi</text>`;$('#subinfo').textContent='Subject is '+fx(b.d,2)+' miles away at '+brg(b.b)+'.'}
+$('#ov').innerHTML=o;
 $('#mapnote').textContent='Outlines are US Census boundaries at 1:20,000,000, so coastlines are rough in the close-in views. Street and satellite tiles can’t load in a published page, so use the links below for street-level views. Drag the map to pan, pinch or use the wheel to zoom, and drag the red pin to move it. A tap on the map won’t move the pin; use Pin to center for that. Lines show bearings only.';
 const la=s.lat.toFixed(5),lo=s.lng.toFixed(5);$('#osm').href=`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=15/${la}/${lo}`;$('#gmap').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`}
 function mapPick2(e){const M=$('#map'),pt=M.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(M.getScreenCTM().inverse());
@@ -421,7 +448,7 @@ $('#autoev').onclick=()=>{const s=S(),a=sp(s.t,s).alt,m=mp(s.t,s).alt,mi=moonIll
 $('#ev').value=a>=25?15:a>=10?14:a>=3?13:a>=-1?12:a>=-4?10:a>=-8?8:a>=-12?6:a>=-18?3:(m>0&&mi>.5?-3:-6);render()};
 const dt=new Date();$('#date').value=dt.toLocaleDateString('en-CA');
 $('#geo').onclick=()=>{try{navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(4);$('#lng').value=p.coords.longitude.toFixed(4);$('#preset').value='x';$('#tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone;$('#geomsg').textContent='';render()},()=>$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.')}catch(e){$('#geomsg').textContent='Location is unavailable here. Type coordinates instead.'}};
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','stars','exp','wx'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);$('#camera').hidden=!['stars','exp'].includes(b.dataset.t)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['map','best','sun','moon','compass','stars','exp','wx'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);$('#camera').hidden=!['stars','exp'].includes(b.dataset.t)});
 $('#find').onclick=find;
 TIPS.canyon=['Canyons and desert: shoot when the sun is low, since direct midday light flattens the rock.','Slot canyons: light is dim and bounced, so expect ISO 400 to 800 on a tripod and expose for the lit wall.','Use f/11 and focus about one third into the scene.'];
 TIPS.mount=['Mountain light changes fast: bracket first and last light and keep the sky from clipping.','Alpine lakes: a polarizer cuts glare and deepens the blue; wait for calm air for reflections.','Use f/8 to f/11 and focus at the hyperfocal distance.'];
@@ -517,6 +544,51 @@ cn=avg(t0+72e6,t0+104.4e6,'cl'),hn=avg(t0+72e6,t0+104.4e6,'hu'),wd_=avg(t0+324e5
 a1=at(sr),a2=at(ss),ns=cn==null?null:Math.round(100*(.55*(1-cn/100)+.2*(1-hn/100)+.25*(1-mi.f))),dr=wd_==null?null:Math.round(100*(.45*(wd_<=10?1:wd_<=15?.7:wd_<=20?.4:.1)+.25*Math.min(1,vd/5)+.3*(1-rd/100))),dn=dateS(t0+432e5,s.tz);
 [[a1,'a'],[a2,'b'],[ns,'n']].forEach(([v,k])=>{if(v!=null&&v>best[k][0])best[k]=[v,dn]});rows+=`<tr><td>${dn}</td>${cel(a1)}${cel(a2)}${cel(ns)}${cel(dr)}</tr>`}
 el.innerHTML='<table><tr><th>Day</th><th>Sunrise</th><th>Sunset</th><th>Night sky</th><th>Drone</th></tr>'+rows+'</table>'+(best.a[0]>=0?`<p class="note">Best sunrise: ${best.a[1]} (${best.a[0]}). Best sunset: ${best.b[1]} (${best.b[0]}). Best night sky: ${best.n[1]} (${best.n[0]}).</p>`:'<p class="note">The forecast does not cover these dates yet.</p>')}
+let SUB=null,MR=null,MRFAIL=0,MRBUSY=0,HDG=null,MWC={};
+const bd=(a,b,c,d)=>{const p1=a*R,p2=c*R,dl=(d-b)*R,h=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return{d:2*3958.8*Math.asin(Math.sqrt(h)),b:((Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/R)+360)%360}};
+function subPick(e){const q=svgQ(e);SUB=[INV(MY(MV.c[1])-(q.y-225)/MV.s),MV.c[0]+(q.x-170)/MV.s];mapOnly()}
+$('#subtog').onclick=()=>{if(SUB){SUB=null;$('#subtog').textContent='Place subject pin';$('#subinfo').textContent='';$('#subres').innerHTML=''}else{const s=S();SUB=[s.lat,s.lng+.5/(69.17*Math.cos(s.lat*R))];$('#subtog').textContent='Remove subject pin'}render()};
+$('#subbtn').onclick=()=>{const res=$('#subres');if(!SUB){res.innerHTML='<p class="note">Place the subject pin first.</p>';return}res.innerHTML='<p class="note">Searching…</p>';setTimeout(()=>{const s=S(),b0=bd(s.lat,s.lng,SUB[0],SUB[1]),ang=Math.atan((+$('#subh').value||30)/(Math.max(b0.d,.01)*1609.34))/R,[y,m,d]=$('#date').value.split('-').map(Number),all=[];
+[['Sun',t=>sp(t,s),400],['Moon',t=>mp(t,s),120]].forEach(([nm,fn,days])=>{for(let i=0;i<days;i++){const t0=l2u(y,m,d+i,0,0,s.tz),t1=l2u(y,m,d+i+1,0,0,s.tz);cross(t=>fn(t).alt,ang,t0,t1,12e4).forEach(x=>{const p=fn(x.t),df=((p.az-b0.b+540)%360)-180;if(Math.abs(df)<=1.2)all.push({nm,t:x.t,alt:p.alt,df,up:x.up})})}});
+const best=[];all.sort((a,b)=>a.t-b.t).forEach(o=>{const L=best[best.length-1];if(L&&L.nm===o.nm&&L.up===o.up&&o.t-L.t<5*DAY){if(Math.abs(o.df)<Math.abs(L.df))best[best.length-1]=o}else best.push(o)});
+res.innerHTML=best.length?'<table><tr><th>Body</th><th>When</th><th>Event</th><th>Off by</th></tr>'+best.slice(0,16).map(o=>`<tr><td>${o.nm}</td><td>${dtS(o.t,s.tz)}</td><td>${o.up?'Rising':'Setting'}${o.nm==='Moon'?', '+fx(moonIll(o.t).f*100)+'% lit':''}</td><td>${fx(Math.abs(o.df),1)}°</td></tr>`).join('')+'</table>':'<p class="note">No alignments found in the next year for the sun or the next four months for the moon.</p>'},30)};
+async function loadMarine(s){const key=s.lat.toFixed(2)+','+s.lng.toFixed(2);if(MR&&MR.key===key&&Date.now()-MR.at<18e5)return MR;if(MRBUSY)return null;MRBUSY=1;
+try{const r=await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.lat.toFixed(3)}&longitude=${s.lng.toFixed(3)}&hourly=wave_height,wave_period,wave_direction,swell_wave_height,sea_level_height_msl&timezone=UTC&forecast_days=7`);if(!r.ok)throw 0;const h=(await r.json()).hourly;MR={key,at:Date.now(),h,t:h.time.map(x=>Date.parse(x+'Z'))};return MR}finally{MRBUSY=0}}
+function autoSea(s){if(MRFAIL||MRBUSY)return;const key=s.lat.toFixed(2)+','+s.lng.toFixed(2);if(MR&&MR.key===key&&Date.now()-MR.at<18e5)return;loadMarine(s).then(m=>{if(m)render()}).catch(()=>{MRFAIL=1;setTimeout(()=>MRFAIL=0,3e5);render()})}
+function seaTab(s){const msg=$('#seamsg'),svg=$('#tide'),info=$('#seainfo'),none=t=>{svg.innerHTML='';info.innerHTML='';msg.textContent=t};
+if(!MR)return none(MRFAIL?'Tide and wave data isn’t available here. It works on your own site, and only near the coast.':'Loading tide and wave data…');
+const h=MR.h,T=MR.t,sl=h.sea_level_height_msl;if(!sl||sl.every(v=>v==null))return none('No sea data for this spot. It may be too far inland.');
+const idx=[];T.forEach((t,i)=>{if(t>=s.t0&&t<s.t1&&sl[i]!=null)idx.push(i)});if(idx.length<4)return none('The marine forecast does not cover this date. It reaches about 7 days ahead.');msg.textContent='';
+const ft=v=>v*3.281,v=idx.map(i=>ft(sl[i])),mn=Math.min(...v),mx=Math.max(...v),rv=(mx-mn)||1,x=t=>(t-s.t0)/(s.t1-s.t0)*300,y=q=>125-(q-mn)/rv*100;
+let d='';idx.forEach((i,j)=>d+=(j?'L':'M')+x(T[i]).toFixed(1)+' '+y(v[j]).toFixed(1));
+let o=`<path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.5"/><path d="M${x(s.t).toFixed(1)} 5V130" stroke="var(--cur)" stroke-width="1.5"/><text x="2" y="12" class="lb">${fx(mx,1)} ft</text><text x="2" y="${(y(mn)-3).toFixed(1)}" class="lb">${fx(mn,1)} ft</text>`;
+[0,6,12,18,24].forEach(q=>o+=`<text x="${q*12.5}" y="146" class="lb" text-anchor="${q===24?'end':q===0?'start':'middle'}">${q===0||q===24?'12 AM':q===12?'Noon':q%12+(q<12?' AM':' PM')}</text>`);
+const ex=[];for(let i=1;i<T.length-1;i++){const a=sl[i-1],b=sl[i],c=sl[i+1];if(a==null||b==null||c==null)continue;const hi=b>a&&b>=c,lo=b<a&&b<=c;if(hi||lo){const den=a-2*b+c,t=T[i]+(den?.5*(a-c)/den:0)*36e5;if(t>=s.t0&&t<s.t1)ex.push({t,hi,v:ft(b)})}}
+svg.innerHTML=o+ex.map(e=>`<circle cx="${x(e.t).toFixed(1)}" cy="${y(e.v).toFixed(1)}" r="3.5" fill="${e.hi?'var(--sun)':'var(--moon)'}"/>`).join('');
+let bi=0;T.forEach((t,i)=>{if(Math.abs(t-s.t)<Math.abs(T[bi]-s.t))bi=i});const ok=Math.abs(T[bi]-s.t)<=3*36e5,g=k=>h[k]&&h[k][bi];
+info.innerHTML=ex.map(e=>`<div><b>${fmt(e.t,s.tz)}</b><span>${e.hi?'High':'Low'} tide, ${fx(e.v,1)} ft vs mean sea level</span></div>`).join('')+(ok&&g('wave_height')!=null?`<div><b>${fx(ft(g('wave_height')),1)} ft at ${fx(g('wave_period'),0)} s</b><span>Waves at the chosen time, from ${brg(g('wave_direction'))}${g('swell_wave_height')!=null?'; swell '+fx(ft(g('swell_wave_height')),1)+' ft':''}</span></div>`:'')}
+function compass(s){const sun=sp(s.t,s),moon=mp(s.t,s),h=HDG==null?0:HDG;let o=`<g transform="rotate(${(-h).toFixed(1)})"><circle r="95" fill="none" stroke="var(--ln)" stroke-width="2"/>`;
+['N','E','S','W'].forEach((l,i)=>{const a=i*90*R;o+=`<text x="${(Math.sin(a)*84).toFixed(1)}" y="${(-Math.cos(a)*84+4).toFixed(1)}" class="cd" text-anchor="middle">${l}</text>`});
+[[sun,'var(--sun)','Sun'],[moon,'var(--moon)','Moon']].forEach(([p,c,n])=>{const a=p.az*R,x=Math.sin(a)*66,y=-Math.cos(a)*66;o+=`<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="2" opacity="${p.alt>=0?1:.35}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${c}" stroke="var(--ink)" opacity="${p.alt>=0?1:.45}"/><text x="${x.toFixed(1)}" y="${(y-13).toFixed(1)}" class="lb" text-anchor="middle">${n}</text>`});
+$('#csvg').innerHTML=o+'</g><path d="M0 -108l8 14h-16z" fill="var(--cur)"/>';
+const d=az=>{const x=((az-h+540)%360)-180;return HDG==null?'start the compass to aim':Math.abs(x)<2?'straight ahead':(x>0?'turn right ':'turn left ')+Math.round(Math.abs(x))+'°'};
+$('#cinfo').innerHTML=(HDG==null?'':`<div><b>${brg(h)}</b><span>You are facing</span></div>`)+`<div><b>${brg(sun.az)}, ${fx(sun.alt)}° high</b><span>Sun: ${d(sun.az)}</span></div><div><b>${brg(moon.az)}, ${fx(moon.alt)}° high</b><span>Moon: ${d(moon.az)}</span></div>`}
+$('#cstart').onclick=async()=>{const msg=$('#cmsg');try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){msg.textContent='Compass permission was not granted.';return}}
+const h=e=>{const a=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);if(a!=null){HDG=a;if(LAST)compass(LAST.s)}};window.addEventListener('deviceorientationabsolute',h,true);window.addEventListener('deviceorientation',h,true);msg.textContent='Compass on. Hold the phone flat and away from metal.'}catch(e){msg.textContent='This device or view can’t read the compass.'}};
+$('#cnow').onclick=()=>{const tz=$('#tz').value||'America/New_York';let p;try{p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).reduce((a,x)=>(a[x.type]=x.value,a),{})}catch(e){return}$('#date').value=p.year+'-'+p.month+'-'+p.day;$('#time').value=p.hour+':'+p.minute;render()};
+const MET=[['Quadrantids',1,4,80,15.33,49.7],['Lyrids',4,22,18,18.07,34],['Eta Aquariids',5,6,50,22.53,-1],['Southern Delta Aquariids',7,30,25,22.67,-16],['Perseids',8,12,100,3.2,58],['Draconids',10,8,10,17.47,54],['Orionids',10,21,20,6.33,16],['Southern Taurids',11,5,5,3.53,14],['Leonids',11,17,15,10.2,22],['Geminids',12,14,150,7.47,32],['Ursids',12,22,10,14.47,76]],
+ECL=[['2027-02-20','Penumbral lunar','Subtle; partly visible from North America in the evening'],['2027-08-17','Penumbral lunar','Visible across North America, about 1:22 to 5:06 AM EDT'],['2028-01-12','Partial lunar','Visible from the Americas, around 11 PM EST on Jan 11'],['2029-01-14','Partial solar','Deep partial eclipse over nearly the whole contiguous US'],['2029-06-26','Total lunar','Visible from eastern North America, the evening of Jun 25 into Jun 26'],['2029-12-20','Total lunar','Visible from eastern North America, late afternoon into evening']];
+function meteorsTab(s){const[y]=$('#date').value.split('-').map(Number),rows=[];for(let k=0;k<2;k++)MET.forEach(([n,mm,dd,z,ra,de])=>{const t=l2u(y+k,mm,dd,2,0,s.tz);if(t>=s.t-864e5)rows.push({t,n,z,ra,de})});rows.sort((a,b)=>a.t-b.t);
+$('#meteors').innerHTML='<tr><th>Shower</th><th>Peak</th><th>Rate</th><th>Moon at peak</th><th>Radiant at 2 AM</th></tr>'+rows.slice(0,6).map(r=>{const f=moonIll(r.t).f,p=horiz(r.t,s.lat,s.lng,{ra:r.ra*15*R,dec:r.de*R});return `<tr><td>${r.n}</td><td>${dateS(r.t,s.tz)}</td><td>${r.z}/h</td><td>${fx(f*100)}% lit, ${f<.25?'dark sky':f<.6?'some moonlight':'bright moon'}</td><td>${p.alt>0?fx(p.alt)+'° high':'below horizon'}</td></tr>`}).join('');
+const dd=$('#date').value;$('#eclipses').innerHTML='<tr><th>Date</th><th>Type</th><th>From the US</th></tr>'+ECL.filter(e=>e[0]>=dd).slice(0,5).map(e=>`<tr><td>${dateS(Date.parse(e[0]+'T12:00:00Z'),'UTC')}</td><td>${e[1]}</td><td>${e[2]}</td></tr>`).join('')}
+function mwTab(s){const core=(t,q)=>horiz(t,q.lat,q.lng,ST[0]).alt,dark=t=>sp(t,s).alt<-18,a=ranges(t=>dark(t)&&core(t,s)>10,s,6e5),b=ranges(t=>dark(t)&&mp(t,s).alt<.133&&core(t,s)>10,s,6e5);let pk=-99;for(let t=s.t0;t<s.t1;t+=9e5)if(dark(t))pk=Math.max(pk,core(t,s));
+$('#mwday').innerHTML='Core above 10° in a dark sky: <b>'+rg(a,s)+'</b><br>Same, with the moon down: <b>'+rg(b,s)+'</b><br>Highest the core gets in the dark: '+(pk>-90?fx(pk)+'°':'not in a dark sky today')+'<br>Hours per night with the core above 10° in a moonless dark sky, by month (average of the 5th, 15th and 25th):';
+const yr=+$('#date').value.slice(0,4),key=s.lat.toFixed(1)+'|'+s.lng.toFixed(1)+'|'+yr+s.tz;if(MWC.k!==key){const rows=[];for(let mo=1;mo<=12;mo++){let h=0;[5,15,25].forEach(dd=>{const t0=l2u(yr,mo,dd,0,0,s.tz),s2={lat:s.lat,lng:s.lng,tz:s.tz,t0,t1:t0+864e5};h+=ranges(t=>sp(t,s2).alt<-18&&mp(t,s2).alt<.133&&core(t,s2)>10,s2,9e5).reduce((q,r)=>q+(r[1]-r[0])/36e5,0)});rows.push(h/3)}MWC={k:key,rows}}
+$('#mwmon').innerHTML='<tr>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(x=>`<th>${x}</th>`).join('')+'</tr><tr>'+MWC.rows.map(v=>`<td style="background:color-mix(in srgb,var(--ac) ${Math.min(100,v*20)}%,transparent)">${fx(v,1)}</td>`).join('')+'</tr>'}
+$('#favexp').onclick=()=>{const b=new Blob([JSON.stringify(FAV,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fieldlight-favorites.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);$('#geomsg').textContent=FAV.length?'Exported '+FAV.length+' favorites.':'You have no favorites to export yet.'};
+$('#favimp').onclick=()=>$('#favfile').click();
+$('#favfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;let n=0;a.forEach(p=>{if(Array.isArray(p)&&isFinite(p[1])&&isFinite(p[2])&&!FAV.some(q=>q[0]===String(p[0]).slice(0,60)&&Math.abs(q[1]-p[1])<1e-4&&Math.abs(q[2]-p[2])<1e-4)){FAV.push([String(p[0]).slice(0,60),+p[1],+p[2],'My favorites',p[4]||'beach',p[5]||'']);n++}});saveFav();presets(null);$('#geomsg').textContent='Imported '+n+' new favorites.';render()}catch(x){$('#geomsg').textContent='That file isn’t a Fieldlight favorites export.'}e.target.value=''};
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#st').onchange=e=>setState(e.target.value,0);
 $('#mz').addEventListener('change',()=>{CEN=[+$('#lng').value,+$('#lat').value];ZM=1;PAN=[0,0];render()});
 const zoom=f=>{ZM=Math.min(64,Math.max(.4,ZM*f));mapOnly()},pan=(x,y)=>{PAN=[PAN[0]+x*170/MV.s,PAN[1]+y*225/MV.s];mapOnly()};
@@ -525,10 +597,10 @@ $('#zc').onclick=()=>{PAN=[+$('#lng').value-MV.b[0],MY(+$('#lat').value)-MV.b[1]
 $('#pw').onclick=()=>pan(-.5,0);$('#pe').onclick=()=>pan(.5,0);$('#pn').onclick=()=>pan(0,.5);$('#ps').onclick=()=>pan(0,-.5);
 const PT=new Map();let pinD=0,lastD=0,DT=null,SQ=null;
 const svgQ=e=>{const M=$('#map'),pt=M.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(M.getScreenCTM().inverse())};
-MPV.onpointerdown=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){const p=ALL()[i];setLoc(p[1],p[2]);$('#preset').value=i;if(p[4])$('#lt').value=p[4];render();return}MPV.setPointerCapture(e.pointerId);DT=e.target;SQ=svgQ(e);PT.set(e.pointerId,svgQ(e));pinD=e.target.dataset&&e.target.dataset.pin?1:0;lastD=0};
+MPV.onpointerdown=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){const p=ALL()[i];setLoc(p[1],p[2]);$('#preset').value=i;if(p[4])$('#lt').value=p[4];render();return}MPV.setPointerCapture(e.pointerId);DT=e.target;SQ=svgQ(e);PT.set(e.pointerId,svgQ(e));pinD=e.target.dataset&&e.target.dataset.pin?1:(e.target.dataset&&e.target.dataset.sub?2:0);lastD=0};
 MPV.onpointermove=e=>{if(!PT.has(e.pointerId))return;const q=svgQ(e),pq=PT.get(e.pointerId);PT.set(e.pointerId,q);
 if(PT.size>1){const a=[...PT.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastD){ZM=Math.min(64,Math.max(.4,ZM*d/lastD));mapOnly()}lastD=d;pinD=0;return}
-if(pinD){mapPick2(e);return}
+if(pinD===2){subPick(e);return}if(pinD){mapPick2(e);return}
 PAN=[PAN[0]-(q.x-pq.x)/MV.s,PAN[1]+(q.y-pq.y)/MV.s];mapOnly()};
 MPV.onpointerup=MPV.onpointercancel=e=>{if(e.type==='pointerup'&&$('#mz').value==='us'&&SQ&&DT&&DT.id&&DT.id.startsWith('s-')&&STS[DT.id.slice(2)]){const q=svgQ(e);if(Math.hypot(q.x-SQ.x,q.y-SQ.y)<4)setState(DT.id.slice(2),0)}PT.delete(e.pointerId);lastD=0;pinD=0};
 $('#pinc').onclick=()=>{$('#lng').value=MV.c[0].toFixed(4);$('#lat').value=MV.c[1].toFixed(4);$('#preset').value='x';render()};

@@ -30,6 +30,7 @@ button.sec{background:var(--bg);color:var(--ink);border-color:var(--ln)}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
 nav button{background:var(--sf);color:var(--ink);border-color:var(--ln);white-space:normal;line-height:1.2;padding:9px 6px;font-size:.9rem}
 .map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.map text,#ov path,#ov line,#ov ellipse,#ov .rg{pointer-events:none}.ti #geoS path{fill:none;stroke:#ffd23f;stroke-width:1.2}.ti #geoS path.sel{fill:none;stroke-width:2.2}.ti .cty{stroke:#fff;opacity:.75}.ti .lb{fill:#111;stroke:#fff;stroke-width:3px;paint-order:stroke}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.subtabs button{background:var(--bg);color:var(--ink);border-color:var(--ln);font-size:.88rem;padding:7px 10px}.subtabs button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}.xp{display:none}.xp.on{display:block}.xp h3{margin:0 0 6px;font:600 1.05rem/1.2 Fraunces,Georgia,serif}
 .lb.ht{fill:var(--ink);stroke:var(--sf);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-size:10px}
 .land{fill:var(--ln);stroke:var(--mu);stroke-width:1}.keys{fill:none;stroke:var(--ln);stroke-width:3;stroke-linecap:round}
 .rs{stroke:var(--sun);stroke-width:2.5}.rm{stroke:var(--moon);stroke-width:2.5;stroke-dasharray:5 3}
@@ -84,7 +85,7 @@ a{color:var(--ac)}
 <section class="card" aria-label="Readout at chosen time"><h2>At your chosen time<span class="dt" data-d="dt"></span></h2><div id="sum" class="kv"></div></section>
 
 <section id="camera" class="card" aria-label="Camera" hidden>
-<h2>Camera</h2><p class="note">Used by the Stars and Exposure tabs: focal length, sensor and aperture set the star-trail limits, field of view and focus distances, and the scene planner uses your aperture and ISO.</p>
+<h2>Camera</h2><p class="note">Used by the Stars and Exposure tabs: focal length, sensor and aperture set the star-trail limits, field of view and focus distances, and the scene planner uses your aperture and ISO. For night-sky shots, set your widest aperture here, such as f/2.8.</p>
 <div class="grid">
 <label>Sensor<select id="crop"><option value="1">Full frame</option><option value="1.5">APS-C (Nikon/Sony)</option><option value="1.6">APS-C (Canon)</option><option value="2">Micro 4/3</option></select></label>
 <label>Megapixels<input id="mp" type="number" value="24" min="2"></label>
@@ -185,12 +186,18 @@ a{color:var(--ac)}
 </section>
 
 <section id="t-exp" class="card" hidden>
-<h2>Exposure calculator<span class="dt" data-d="dt"></span></h2>
-<p class="note">Enter your base exposure, change any settings, and pick which one to solve for. The calculator keeps the picture equally bright. Add a filter or compensation if you need to.</p>
+<h2>Exposure<span class="dt" data-d="dt"></span></h2>
+<p id="camuse" class="note"></p>
+<div id="xtabs" class="subtabs"><button type="button" data-x="start" aria-pressed="true">Starting exposure</button><button type="button" data-x="calc" aria-pressed="false">Change settings</button><button type="button" data-x="focus" aria-pressed="false">Focus and depth</button><button type="button" data-x="land" aria-pressed="false">Landscape guide</button><button type="button" data-x="more" aria-pressed="false">Timelapse and fixes</button></div>
+<div class="xp" data-x="calc">
+<h3>Change settings, keep the same brightness</h3>
+<p class="note">Use this when you already have a good exposure and want to change one setting. Example: you have 1/125 s at f/8 and ISO 100, and want f/2.8 for a softer background. Set New aperture to f/2.8, leave Solve for on Shutter, and read the new shutter speed below.</p>
+<p><button class="sec" id="usecam" type="button">Use my camera card’s ISO and aperture as the base</button></p>
 <div class="grid"><label>Base ISO<select id="b_iso"></select></label><label>Base aperture<select id="b_ap"></select></label><label>Base shutter<select id="b_sh"></select></label></div>
 <div class="grid" style="margin-top:10px"><label>New ISO<select id="n_iso"></select></label><label>New aperture<select id="n_ap"></select></label><label>New shutter<select id="n_sh"></select></label><label>Solve for<select id="solve"><option value="sh">Shutter</option><option value="ap">Aperture</option><option value="iso">ISO</option></select></label><label>ND filter (stops)<select id="x_nd"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>10</option><option>15</option></select></label><label>Compensation (EV)<input id="x_ec" type="number" step="0.3" value="0"></label></div>
-<div id="xres" class="kv" style="margin-top:10px"></div>
-<h2 style="margin-top:18px">Scene exposure planner<span class="dt" data-d="dt"></span></h2>
+<div id="xres" class="kv" style="margin-top:10px"></div></div>
+<div class="xp on" data-x="start">
+<h3>Starting exposure for the light</h3><p class="note">Pick the light you are shooting in. Fieldlight suggests a shutter speed using the aperture and ISO from your camera card. Use the button to set the light from the sun and moon at your chosen time.</p>
 <div class="grid">
 <label>Scene<select id="scene"></select></label>
 <label>Scene EV (ISO 100)<input id="ev" type="number" step="0.5" value="12"></label>
@@ -200,21 +207,24 @@ a{color:var(--ac)}
 </div>
 <p><button class="sec" id="autoev" type="button">Suggest EV from sun and moon at chosen time</button></p>
 <div id="exp" class="kv"></div>
-<div class="scroll"><table id="eqt" style="margin-top:12px"></table></div>
-<h2 style="margin-top:18px">Landscape exposure guide<span class="dt" data-d="dt"></span></h2>
+<div class="scroll"><table id="eqt" style="margin-top:12px"></table></div></div>
+<div class="xp" data-x="focus"><h3>Focus and depth of field</h3><p class="note">Enter how far away your subject is. Fieldlight shows the focus distance that keeps the most in sharp focus (hyperfocal), the sharp zone for your subject, and your field of view, using the focal length, aperture and sensor on your camera card.</p><div class="grid" id="dofgrid"></div><div id="dof" class="kv" style="margin-top:10px"></div></div>
+<div class="xp" data-x="land">
+<h3>Landscape exposure guide</h3>
 <p class="note">Based on your chosen time, location and the cloud cover on the Weather tab.</p>
 <div class="grid"><label>Landscape type<select id="lt"><option value="beach">Beach or seascape</option><option value="glades">Wetland, Everglades, wildlife</option><option value="forest">Forest or freshwater spring</option><option value="city">Pier, lighthouse or skyline</option><option value="canyon">Desert or canyon</option><option value="mount">Mountain or alpine lake</option></select></label></div>
-<div id="land" style="margin-top:10px"></div>
-<h2 style="margin-top:18px">Timelapse planner</h2>
+<div id="land" style="margin-top:10px"></div></div>
+<div class="xp" data-x="more">
+<h3>Timelapse planner</h3>
 <div class="grid"><label>Interval (s)<input id="tl_i" type="number" value="5" min="1"></label><label>Clip length (s)<input id="tl_c" type="number" value="10" min="1"></label><label>Playback fps<input id="tl_f" type="number" value="24" min="1"></label></div>
 <div id="tl" class="kv" style="margin-top:10px"></div>
-<h2 style="margin-top:18px">Fix my shot</h2>
-<label>What went wrong?<select id="fx"></select></label><p id="fxo"></p>
+<h3 style="margin-top:18px">Fix my shot</h3>
+<label>What went wrong?<select id="fx"></select></label><p id="fxo"></p></div>
 </section>
 
 <section id="t-wx" class="card" hidden>
 <h2>Weather suitability<span class="dt" data-d="dt"></span></h2>
-<p class="note">On your own site, the live forecast fills in the conditions below automatically. In this Claude-hosted view it can’t load, so read the forecast from the links and enter the values by hand. The scores update instantly.</p>
+<p class="note" id="wxintro"></p>
 <p><label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input id="wxauto" type="checkbox" checked style="padding:0">Use the live forecast automatically when it is available</label></p>
 <p><button id="wxlive" type="button">Get live forecast for this spot and time</button> <span id="wxmsg" class="note"></span></p>
 <p id="wxlinks"></p>
@@ -332,7 +342,7 @@ const la=s.lat.toFixed(3),lo=s.lng.toFixed(3);
 $('#wxlinks').innerHTML=`Forecast for this spot: <a target="_blank" rel="noopener" href="https://forecast.weather.gov/MapClick.php?lat=${la}&lon=${lo}">National Weather Service</a> · <a target="_blank" rel="noopener" href="https://clearoutside.com/forecast/${la}/${lo}">Clear Outside (cloud layers)</a>`;
 ['cl','hu','wi','vi','ra'].forEach(i=>$('#o-'+i).textContent=$('#'+i).value);
 landscape(s,sun,moon,mi);
-xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);wxNow(s);moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
+xcalc();tlc();scores(s,mi);outlook(s);seaTab(s);autoSea(s);compass(s);meteorsTab(s);mwTab(s);wxNow(s);camUse();splitExp();moonTab(s,mi);elev(s);{const[th,tm]=$('#time').value.split(':').map(Number);$('#tsl').value=th*60+tm;$('#ot').textContent=timeS(s.t,s.tz)}
 $('#gsat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${s.lat},${s.lng}&zoom=17&basemap=satellite`;
 }
 
@@ -441,8 +451,8 @@ $('#st').innerHTML=STL.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('
 const SCI=PL.findIndex(p=>p[0]==='Cocoa Beach Pier');{const p=PL[SCI];$('#lat').value=p[1];$('#lng').value=p[2];$('#lt').value=p[4]}presets(SCI);
 $('#preset').onchange=e=>{const p=ALL()[e.target.value];if(p){$('#lat').value=p[1];$('#lng').value=p[2];if(p[4])$('#lt').value=p[4];render()}};
 ['lat','lng'].forEach(i=>$('#'+i).addEventListener('input',()=>$('#preset').value='x'));
-$('#ap').innerHTML=[1.4,1.8,2,2.8,4,5.6,8,11,16,22].map(a=>`<option${a===2.8?' selected':''}>${a}</option>`).join('');
-$('#iso').innerHTML=[100,200,400,800,1600,3200,6400,12800].map(a=>`<option${a===3200?' selected':''}>${a}</option>`).join('');
+$('#ap').innerHTML=[1.4,1.8,2,2.8,4,5.6,8,11,16,22].map(a=>`<option${a===8?' selected':''}>${a}</option>`).join('');
+$('#iso').innerHTML=[100,200,400,800,1600,3200,6400,12800].map(a=>`<option${a===100?' selected':''}>${a}</option>`).join('');
 const SC=[['Bright sun',15],['Hazy or partly cloudy',14],['Overcast',12],['Sunrise or sunset horizon',12],['Blue hour',8],['Lit street at night',6],['Full moon landscape',-3],['Milky Way, no moon',-6],['Full moon disc itself',13.6]];
 $('#scene').innerHTML=SC.map(([n,v],i)=>`<option value="${v}"${i===3?' selected':''}>${n}</option>`).join('');
 $('#scene').onchange=e=>{$('#ev').value=e.target.value;render()};
@@ -592,6 +602,7 @@ $('#favimp').onclick=()=>$('#favfile').click();
 $('#favfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text());if(!Array.isArray(a))throw 0;let n=0;a.forEach(p=>{if(Array.isArray(p)&&isFinite(p[1])&&isFinite(p[2])&&!FAV.some(q=>q[0]===String(p[0]).slice(0,60)&&Math.abs(q[1]-p[1])<1e-4&&Math.abs(q[2]-p[2])<1e-4)){FAV.push([String(p[0]).slice(0,60),+p[1],+p[2],'My favorites',p[4]||'beach',p[5]||'']);n++}});saveFav();presets(null);$('#geomsg').textContent='Imported '+n+' new favorites.';render()}catch(x){$('#geomsg').textContent='That file isn’t a Fieldlight favorites export.'}e.target.value=''};
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 function wxNow(s){const el=$('#wxnow'),svg=$('#wxtemp'),w=wxAt(s.t);
+$('#wxintro').textContent=w?'Live forecast loaded. The conditions below come from Open-Meteo and set the sliders for your chosen date and time. You can still move the sliders to test what-if weather, and the scores update instantly.':WXFAIL?'The live forecast could not load, so enter the values by hand or use the links.':WX?'This date is beyond the 16-day forecast, so enter the values by hand.':'Loading the live forecast… If nothing appears, your browser may be blocking it, or this page is running inside Claude, where live data is turned off.';
 if(!w){svg.innerHTML='';el.innerHTML='<div><b>'+(WX?'Outside the forecast':'Not loaded')+'</b><span>'+(WX?'This date is beyond the 16-day forecast, so live values are not available.':'Temperature and the other live values appear here once the live forecast loads. It works on your own site, not in this view.')+'</span></div>';return}
 const F=v=>Math.round(v)+'°F ('+Math.round((v-32)*5/9)+'°C)',c=(b,l)=>`<div><b>${b}</b><span>${l}</span></div>`;
 el.innerHTML=c(F(w.te),'Temperature at the chosen time')+c(F(w.fe),'Feels like')+c(F(w.dp),'Dew point'+(w.te-w.dp<5?': dew and fog likely':''))+c(Math.round(w.hu)+'%','Humidity')+c(Math.round(w.wi)+' mph','Wind, gusts '+Math.round(w.gu)+' mph')+c(fx(w.vi,1)+' mi','Visibility')+c(Math.round(w.cl)+'%','Cloud cover: low '+Math.round(w.lo)+'%, mid '+Math.round(w.mi)+'%, high '+Math.round(w.hi)+'%')+c(Math.round(w.rn)+'%','Chance of rain');
@@ -601,6 +612,12 @@ const mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1])),rv=(mx-m
 let o=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0]+' '+y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--sun)" stroke-width="2.5"/><path d="M${((s.t-s.t0)/(s.t1-s.t0)*300).toFixed(1)} 5V100" stroke="var(--cur)" stroke-width="1.5"/><text x="2" y="14" class="lb">${Math.round(mx)}°F</text><text x="2" y="${(y(mn)-3).toFixed(1)}" class="lb">${Math.round(mn)}°F</text>`;
 [0,6,12,18,24].forEach(q=>o+=`<text x="${q*12.5}" y="114" class="lb" text-anchor="${q===24?'end':q===0?'start':'middle'}">${q===0||q===24?'12 AM':q===12?'Noon':q%12+(q<12?' AM':' PM')}</text>`);
 svg.innerHTML=o}
+function camUse(){const e=$('#crop');$('#camuse').textContent='Your camera card is set to '+e.options[e.selectedIndex].text+', '+$('#fl').value+' mm, f/'+$('#ap').value+', ISO '+$('#iso').value+'. Starting exposure and Focus and depth use these. Change settings has its own base values.'}
+function splitExp(){const e=$('#exp'),d=$('#dof');d.innerHTML='';while(e.children.length>1)d.appendChild(e.children[1]);const c=e.children[0];if(!c)return;const b=c.querySelector('b').textContent,m=/^1\/(\d+)/.exec(b),n=/^(\d+(\.\d+)?) s/.exec(b),sp=c.querySelector('span');
+if(m&&+m[1]>8000)sp.innerHTML+='<br><span class="warn">Faster than most cameras shoot (1/8000 s). Close the aperture, lower the ISO or add an ND filter.</span>';else if(n&&+n[1]>30)sp.innerHTML+='<br><span class="warn">Longer than 30 s. Use bulb mode with a timer, or raise the ISO or open the aperture.</span>'}
+$('#dofgrid').appendChild($('#dist').closest('label'));
+document.querySelectorAll('#xtabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#xtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.xp').forEach(p=>p.classList.toggle('on',p.dataset.x===b.dataset.x))});
+$('#usecam').onclick=()=>{$('#b_iso').value=$('#iso').value;$('#b_ap').value=$('#ap').value;render()};
 $('#st').onchange=e=>setState(e.target.value,0);
 $('#mz').addEventListener('change',()=>{CEN=[+$('#lng').value,+$('#lat').value];ZM=1;PAN=[0,0];render()});
 const zoom=f=>{ZM=Math.min(64,Math.max(.4,ZM*f));mapOnly()},pan=(x,y)=>{PAN=[PAN[0]+x*170/MV.s,PAN[1]+y*225/MV.s];mapOnly()};
